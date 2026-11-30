@@ -7,7 +7,7 @@ jq -Rn '
   | select(test("\\s+=\\s+") and (contains("listen") | not))
   | gsub("\\s+(?<x>.+)"; " \(.x)")
   | gsub("\\s*#.*|\""; "")
-  | split(" = ")
+  | split("\\s*=\\s*"; "")
   | select(length == 2)
   | {(.[0]): .[1]}
 ] | unique | add

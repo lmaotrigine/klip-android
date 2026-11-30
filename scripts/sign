@@ -1,0 +1,71 @@
+#!/bin/sh
+
+set -eu
+
+debugecho() {
+  if [ -n "${DEBUG:-}" ]; then
+    echo "$@"
+  fi
+}
+
+setx() {
+  if [ -n "${DEBUG:-}" ]; then
+    set -x
+  fi
+}
+
+sign() {
+  apk=$1
+  staging_dir=$2
+  set +x # noise
+  apk_name=${apk##*/}
+  apk_stem=${apk_name%.*}
+  setx
+  aligned_apk=$staging_dir/${apk_stem}-aligned.apk
+  signed_apk=$staging_dir/${apk_stem}-signed.apk
+  zipalign -c -v 4 "$apk"
+  cp "$apk" "$aligned_apk"
+  set +x
+  debugecho + apksigner sign ... --out "$signed_apk" "$aligned_apk" >&2
+  apksigner sign \
+    --ks "$KS" \
+    --ks-key-alias "$KS_KEY_ALIAS" \
+    --ks-pass "pass:$KS_PASS" \
+    --out "$signed_apk" "$aligned_apk"
+  setx
+  apksigner verify "$signed_apk"
+}
+
+main() {
+  if [ $# -lt 1 ]; then
+    echo "usage: sign <staging_dir> [apks...]" >&2
+    return 1
+  fi
+  set -a
+  set +x
+  if [ -f .keystore.vars ]; then
+    debugecho + . .keystore.vars >&2
+    . .keystore.vars
+  fi
+  set +a
+  setx
+  staging_dir=$1
+  shift
+  if [ $# -eq 0 ]; then
+    apks="app/build/outputs/apk/release/*.apk"
+  else
+    apks=$*
+  fi
+  m=
+  for apk in $apks; do
+    [ -e "$apk" ] || [ -L "$apk" ] || continue
+    m=1
+    sign "$apk" "$staging_dir"
+  done
+  if [ -z $m ]; then
+    echo "no APKs found." >&2
+    return 1
+  fi
+}
+
+main "$@"

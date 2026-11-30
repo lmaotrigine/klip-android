@@ -1,0 +1,32 @@
+on:
+  push:
+    branches:
+      - mistress
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@main
+      - name: Install direnv
+        run: |
+          nix profile install nixpkgs#direnv nixpkgs#nix-direnv
+          mkdir -p ~/.config/direnv
+          echo 'source $HOME/.nix-profile/share/nix-direnv/direnvrc' >> ~/.config/direnv/direnvrc
+      - name: Activate direnv
+        run: |
+          direnv allow .
+          direnv export gha >> "$GITHUB_ENV"
+      - name: Lint and check formatting
+        run: |
+          # i don't know what sets this but this seems to be the only place it happens
+          unset ANDROID_SDK_ROOT
+          just lint
+      - name: Check and report lint results
+        uses: hidakatsuya/action-report-android-lint@v1.3.0
+        with:
+          result-path: app/build/reports/lint-results-debug.xml

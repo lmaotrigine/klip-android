@@ -1,0 +1,14 @@
+#!/bin/sh
+
+jq -Rn '
+[ inputs
+  | split("\n")[]
+  | gsub("\r$"; "")
+  | select(test("\\s+=\\s+") and (contains("listen") | not))
+  | gsub("\\s+(?<x>.+)"; " \(.x)")
+  | gsub("\\s*#.*|\""; "")
+  | split(" = ")
+  | select(length == 2)
+  | {(.[0]): .[1]}
+] | unique | add
+'

@@ -1,0 +1,16 @@
+#!/bin/sh
+
+set -eu
+
+logcat() {
+  pkg="${1?package}"
+  shift
+  uid="$(adb shell pm list package -U "$pkg" | sed 's/.*uid://')"
+  if [ -z "$uid" ]; then
+    printf 'error: package "%s" not installed\n' "$pkg" >&2
+    return 1
+  fi
+  adb logcat --uid="$uid" "$@"
+}
+
+logcat "$@"

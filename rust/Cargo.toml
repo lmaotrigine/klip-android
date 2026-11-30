@@ -1,0 +1,52 @@
+[package]
+name = "libklip"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "klip"  # avoid liblibklip
+crate-type = ["cdylib", "staticlib"]
+
+[[bin]]
+name = "bindgen"
+path = "bindgen.rs"
+required-features = ["cli"]
+
+[dependencies]
+android_logger = { version = "0.15", optional = true }
+log = { version = "0.4", optional = true }
+
+[dependencies.uniffi]
+version = "0.33"
+features = ["tokio"]
+
+[features]
+default = ["klip"]
+cli = ["uniffi/cli"]
+klip = ["dep:android_logger", "dep:klip", "dep:log"]
+
+[dependencies.klip]
+optional = true
+git = "https://github.com/lmaotrigine/klip"
+branch = "mistress"
+default-features = false
+
+[lints.rust]
+dead_code = "deny"
+deprecated = "deny"
+future_incompatible = "deny"
+nonstandard_style = "deny"
+rust_2018_idioms = "deny"
+trivial_casts = "deny"
+trivial_numeric_casts = "deny"
+unsafe_code = "deny"
+unused = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+
+missing_errors_doc = "allow"
+similar_names = "allow"

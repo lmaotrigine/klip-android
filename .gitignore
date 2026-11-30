@@ -1,0 +1,30 @@
+# gradle
+.gradle/
+build/
+.kotlin/
+
+# local configuration file
+local.properties
+
+*.log
+
+# keystore
+*.jks
+*.keystore
+.keystore.vars
+
+# profiling
+*.hprof
+
+# editor stuff
+.vscode/
+
+# direnv
+.direnv/
+
+# others
+node_modules/
+package.json
+pnpm-lock.yaml
+
+staging/

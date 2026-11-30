@@ -90,12 +90,6 @@ impl klip::Writer for &mut MockWriter {
     }
 }
 
-static LOGGER: std::sync::LazyLock<()> = std::sync::LazyLock::new(|| {
-    android_logger::init_once(
-        android_logger::Config::default().with_max_level(log::LevelFilter::Info),
-    );
-});
-
 #[uniffi::export(async_runtime = "tokio")]
 impl Client {
     #[uniffi::constructor]
@@ -106,7 +100,9 @@ impl Client {
         sign_pk: &[u8],
         sign_sk: &[u8],
     ) -> Result<Self, Error> {
-        let () = &*LOGGER;
+        android_logger::init_once(
+            android_logger::Config::default().with_max_level(log::LevelFilter::Info),
+        );
         let c = klip::ClientBuilder::new()
             .addr(connect.parse()?)
             .psk(array!(psk)?)

@@ -1,9 +1,7 @@
 use core::future::{Future, ready};
 
-#[derive(Debug, uniffi::Object)]
-pub struct Client(klip::Client);
-
 #[derive(Debug, uniffi::Error)]
+#[uniffi(flat_error)]
 pub enum Error {
     Message(String),
 }
@@ -89,6 +87,9 @@ impl klip::Writer for &mut MockWriter {
         ready(Ok(()))
     }
 }
+
+#[derive(Debug, uniffi::Object)]
+pub struct Client(klip::Client);
 
 #[uniffi::export(async_runtime = "tokio")]
 impl Client {

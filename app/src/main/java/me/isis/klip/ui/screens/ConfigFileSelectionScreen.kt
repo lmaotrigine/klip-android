@@ -48,9 +48,11 @@ fun ConfigFileSelectionScreen(
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text =
-                """Choose a JSON file containing hex-encoded keys.
-You can generate this by converting your client TOML configuration to JSON.
-""",
+                """
+                Choose a JSON file containing hex-encoded keys.
+                You can generate this by converting your client TOML configuration to JSON.
+                """
+                    .trimIndent(),
             textAlign = TextAlign.Center,
         )
         error?.let { message ->

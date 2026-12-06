@@ -51,6 +51,7 @@ main() {
   setx
   staging_dir=$1
   shift
+  mkdir -p "$staging_dir"
   if [ $# -eq 0 ]; then
     apks="app/build/outputs/apk/release/*.apk"
   else

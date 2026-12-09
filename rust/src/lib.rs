@@ -1,5 +1,3 @@
-use core::future::{Future, ready};
-
 #[derive(Debug, uniffi::Error)]
 #[uniffi(flat_error)]
 pub enum Error {
@@ -33,61 +31,6 @@ macro_rules! array {
     };
 }
 
-struct MockReader<'a> {
-    bytes: &'a [u8],
-    pos: usize,
-}
-
-impl klip::Reader for MockReader<'_> {
-    fn read(&mut self, buf: &mut [u8]) -> impl Future<Output = std::io::Result<usize>> {
-        let wanted = buf.len();
-        let can_do = self.bytes.len() - self.pos;
-        if can_do == 0 {
-            return ready(Ok(0));
-        }
-        let n = wanted.min(can_do);
-        buf[..n].copy_from_slice(&self.bytes[self.pos..(self.pos + n)]);
-        self.pos += n;
-        ready(Ok(n))
-    }
-
-    fn read_exact(&mut self, buf: &mut [u8]) -> impl Future<Output = std::io::Result<usize>> {
-        let wanted = buf.len();
-        let can_do = self.bytes.len() - self.pos;
-        if wanted > can_do {
-            return ready(Err(std::io::ErrorKind::UnexpectedEof.into()));
-        }
-        buf.copy_from_slice(&self.bytes[self.pos..(self.pos + wanted)]);
-        self.pos += wanted;
-        ready(Ok(wanted))
-    }
-
-    fn read_to_end(&mut self, buf: &mut Vec<u8>) -> impl Future<Output = std::io::Result<usize>> {
-        if self.pos == self.bytes.len() {
-            return ready(Ok(0));
-        }
-        let n = self.bytes.len() - self.pos;
-        buf.extend_from_slice(&self.bytes[self.pos..]);
-        self.pos = self.bytes.len();
-        ready(Ok(n))
-    }
-}
-
-struct MockWriter {
-    buf: Vec<u8>,
-}
-
-impl klip::Writer for &mut MockWriter {
-    fn write_all(&mut self, buf: &[u8]) -> impl Future<Output = std::io::Result<()>> {
-        self.buf.extend_from_slice(buf);
-        ready(Ok(()))
-    }
-
-    fn flush(&mut self) -> impl Future<Output = std::io::Result<()>> {
-        ready(Ok(()))
-    }
-}
-
 #[derive(Debug, uniffi::Object)]
 pub struct Client(klip::Client);
 
@@ -116,19 +59,14 @@ impl Client {
     }
 
     pub async fn copy(&self, plain: &str) -> Result<(), Error> {
-        self.0
-            .copy(MockReader {
-                bytes: plain.as_bytes(),
-                pos: 0,
-            })
-            .await?;
+        self.0.copy(plain.as_bytes()).await?;
         Ok(())
     }
 
     pub async fn paste(&self) -> Result<String, Error> {
-        let mut wtr = MockWriter { buf: Vec::new() };
-        self.0.paste(&mut wtr, false).await?;
-        String::from_utf8(wtr.buf)
+        let mut buf = Vec::new();
+        self.0.paste(&mut buf, false).await?;
+        String::from_utf8(buf)
             .map_err(|_| Error::Message("The clipboard doesn't contain UTF-8 text".to_string()))
     }
 }

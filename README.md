@@ -67,6 +67,18 @@ all you have to do is convert your client configuration directly to JSON. One
 way to do this is using `jq` and a wrapper for this is present in
 `scripts/toml2json`.
 
+## I see a bug
+
+Send an email to [klip-devel](https://lists.sr.ht/~lmaotrigine/klip-devel). If
+you know how to fix it, a patch would be appreciated.
+
+## I would like it to do...
+
+This project is passively maintained. For the most part, I will only be updating
+dependencies occasionally. I will not entertain feature requests unless it is
+something I personally find value in. You are encouraged to fork, or otherwise
+develop your own solution.
+
 [^1]: Not all services are predatory control freaks like Netflix. Some do
     [encourage password sharing][dropout]
 

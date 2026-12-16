@@ -1,0 +1,28 @@
+#!/usr/bin/env nix-shell
+#! nix-shell -i bash -p hut pandoc python3Packages.pygments
+# shellcheck shell=bash
+# vim: ft=sh
+
+set -eux
+
+tmpdir="$(mktemp -d)"
+trap 'rm -rf "$tmpdir"' EXIT
+cat > "$tmpdir/filter.lua" <<EOF
+function CodeBlock(el)
+  local lang = el.classes[1] or 'text'
+  local ok, res = pcall(pandoc.pipe, "pygmentize", {"-l", lang, "-f", "html"}, el.text)
+  if ok then
+    return pandoc.RawBlock("html", res)
+  else
+    -- shit
+    return el
+  end
+end
+EOF
+
+pandoc -thtml -fgfm+attributes \
+  --lua-filter="$tmpdir/filter.lua" \
+  --shift-heading-level-by=1 \
+  README.md > "$tmpdir/README.html"
+
+hut git update --readme "$tmpdir/README.html"

@@ -1,0 +1,13 @@
+submitter:
+  git.sr.ht:
+    enabled: true
+    allow-refs:
+      - refs/heads/mistress
+oauth: git.sr.ht/PROFILE:RO git.sr.ht/REPOSITORIES:RW
+image: nixos/unstable
+sources:
+  - https://git.sr.ht/~lmaotrigine/klip-android
+tasks:
+  - generate-readme: |
+      cd klip-android
+      ./.builds/gen_readme

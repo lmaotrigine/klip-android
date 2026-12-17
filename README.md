@@ -1,5 +1,7 @@
 # klip for Android
 
+[![builds.sr.ht status](https://builds.sr.ht/~lmaotrigine/klip-android.svg)](https://builds.sr.ht/~lmaotrigine/klip-android?)
+
 This is a pretty silly app that implements a subset of the
 [klip](https://github.com/lmaotrigine/klip) protocol. It was initially made in
 order to avoid entering long passphrases on smart TVs, but it can be used to

@@ -1,0 +1,22 @@
+submitter:
+  git.sr.ht:
+    enabled: true
+    allow-refs:
+      - refs/heads/mistress
+image: debian/stable
+sources:
+  - https://git.sr.ht/~lmaotrigine/klip-android
+packages:
+  - openjdk-21-jdk-headless
+  - curl
+  - ca-certificates
+  - unzip
+tasks:
+  - build: |
+      cd klip-android
+      ./.builds/build.sh build
+  - lint: |
+      cd klip-android
+      ./.builds/build.sh lint
+artifacts:
+  - klip-android/app/build/reports/lint-results-debug.html

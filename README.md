@@ -43,7 +43,8 @@ Run `just` by itself, or inspect the Justfile for other useful commands.
 
 Getting set up without Nix is a bit involved. You will need JDK 17 or later,
 and the Android components (SDK, NDK, build tools, and platform tools). For
-best results, use the versions specified in `flake.nix`.
+best results, use the versions specified in `flake.nix`. An example for Debian
+can be found in `.builds/build.sh`.
 
 To build the Rust library and generate bindings, you will need the latest
 stable Rust toolchain, with the Android targets installed. If you use `rustup`,
